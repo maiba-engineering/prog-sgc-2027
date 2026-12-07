@@ -2,6 +2,8 @@
 
 Web app mobile (PWA) du programme de préparation au SGC 2027 (samedi 24 avril 2027).
 
+Site : https://maiba-engineering.github.io/prog-sgc-2027/
+
 - **Aujourd'hui** : séance du jour, charges calculées sur les maxima en cours, échauffement, cues, saisie charge/RPE, minuteur de repos.
 - **Semaine / Calendrier** : les 20 semaines, du 7 déc. 2026 au 24 avril 2027.
 - **Contrôles** : saisie des tests, recalcul automatique des charges, règles d'ajustement appliquées.
