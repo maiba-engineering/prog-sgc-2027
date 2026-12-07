@@ -1,0 +1,5 @@
+node_modules/
+*.json.bak
+# Données personnelles : jamais dans le repo
+*sauvegarde*.json
+journal-*.csv
