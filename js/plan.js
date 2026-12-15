@@ -4,17 +4,20 @@
 const DAY = 864e5;
 export const START = new Date(2026, 11, 7);
 export const SGC_DATE = new Date(2027, 3, 24);
-export const DEFAULT_MAX = { squat: 110, bench: 82.5, deadlift: 150 };
+export const DEFAULT_MAX = { squat: 90, bench: 82.5, deadlift: 140 };
+export const OLD_DEFAULT_MAX = { squat: 110, bench: 82.5, deadlift: 150 };
 
 export const TESTS = [
-  { id: 'smolov', label: 'Sortie de Smolov', lifts: { squat: [2026, 11, 27] }, target: { squat: 117.5 } },
-  { id: 'c1', label: 'Contrôle 1', lifts: { squat: [2027, 1, 20], bench: [2027, 1, 20], deadlift: [2027, 1, 21] }, target: { squat: 122.5, bench: 90, deadlift: 165 } },
+  { id: 'fev', label: 'Test de février', lifts: { squat: [2027, 1, 20], bench: [2027, 1, 20], deadlift: [2027, 1, 21] }, target: { squat: 105, bench: 85, deadlift: 145 } },
   { id: 'c2', label: 'Contrôle 2', lifts: { squat: [2027, 2, 15], bench: [2027, 2, 15], deadlift: [2027, 2, 16] }, target: { squat: 125, bench: 95, deadlift: 175 } },
   { id: 'sgc', label: 'SGC', lifts: { squat: [2027, 3, 24], bench: [2027, 3, 24], deadlift: [2027, 3, 24] }, target: { squat: 130, bench: 100, deadlift: 180 } },
 ];
 
 export const PHASES = {
-  smolov: { name: 'Smolov de base', color: '#e4572e' },
+  smolov: { name: 'Smolov (arrêté le 15 déc.)', color: '#e4572e' },
+  recon: { name: 'Reconstruction', color: '#3a86ff' },
+  fetes: { name: 'Fêtes : 2 séances/sem', color: '#5c7aa8' },
+  testfev: { name: 'Affûtage + test de février', color: '#ffbe0b' },
   decharge: { name: 'Décharge et test', color: '#8d99ae' },
   b1: { name: 'Bloc 1 : force et volume', color: '#3a86ff' },
   examens: { name: 'Examens : maintien', color: '#5c7aa8' },
@@ -45,12 +48,13 @@ export const fmtKg = (x) => (Math.round(x * 10) / 10).toString().replace('.', ',
 export const r25 = (x) => Math.round(x / 2.5) * 2.5;
 export const weekStart = (w) => addDays(START, (w - 1) * 7);
 
-// Périodes du calendrier validé le 7 déc. 2026 (document 01, section 1)
+// Périodes. Jusqu'au 15 déc. : Smolov (historique). Du 16 déc. au 21 févr. : cycle de reconstruction validé le 15 déc. 2026.
+// Après le 21 févr. : ancien plan, à remplacer par la prog pré-SGC.
+export const RECON_START = '2026-12-16', RECON_END = '2027-02-21';
 const PERIODS = [
-  ['2026-12-07', 'avant'], ['2026-12-20', 'smolov'], ['2026-12-27', 'decharge'],
-  ['2027-01-03', 'b1', { k: 'rep', reprise: true }], ['2027-01-10', 'b1', { k: 'j4' }], ['2027-01-24', 'examens', { k: 'ex' }],
-  ['2027-01-31', 'vacances'], ['2027-02-07', 'b1', { k: 'f1' }], ['2027-02-14', 'b1', { k: 'f8' }],
-  ['2027-02-21', 'allegee'], ['2027-02-28', 'b2', { k: 'w1' }], ['2027-03-07', 'b2', { k: 'w2' }], ['2027-03-14', 'b2', { k: 'w3' }],
+  ['2026-12-07', 'avant'], ['2026-12-15', 'smolov'], ['2026-12-20', 'recon', { k: 's0' }], ['2027-01-03', 'fetes'],
+  ['2027-01-10', 'recon', { k: 's1' }], ['2027-01-24', 'examens'], ['2027-01-31', 'vacances'],
+  ['2027-02-07', 'recon', { k: 's2' }], ['2027-02-14', 'recon', { k: 's3' }], ['2027-02-21', 'testfev'], ['2027-02-28', 'b2', { k: 'w1' }], ['2027-03-07', 'b2', { k: 'w2' }], ['2027-03-14', 'b2', { k: 'w3' }],
   ['2027-03-21', 'b2', { k: 'w4' }], ['2027-03-28', 'peak', { k: 'p1' }], ['2027-04-04', 'peak', { k: 'p2', ferie: true }],
   ['2027-04-11', 'peak', { k: 'p3', final: true }], ['2027-04-18', 'legere'], ['2027-04-24', 'taper'],
 ];
@@ -99,10 +103,8 @@ export function testTotal(state, id) {
 export function flags(state, date) {
   const f = { muOnce: false, acc80: false, sqPauseSat: false, sqTempo: false, benchVol: false, dlFloor: false, noGymVolume: false, notes: [] };
   const d = strip(date);
-  const sm = Number(state.tests?.smolov?.squat);
-  if (sm && d > new Date(2026, 11, 27) && d <= new Date(2027, 1, 14) && sm < 115) { f.sqPauseSat = true; f.sqTempo = true; f.notes.push(`Test squat du 27 déc. à ${fmtKg(sm)} (< 115) : 2 squats avec pause par semaine (mercredi et samedi), tempo 3 s à la descente.`); }
   const c1 = state.tests?.c1 || {}, c2 = state.tests?.c2 || {};
-  if (d > new Date(2027, 1, 21)) {
+  if (d > new Date(2027, 1, 21) && state.tests?.c1) {
     const t1 = testTotal(state, 'c1');
     if (t1 !== null && t1 < 370) { f.muOnce = true; f.acc80 = true; f.notes.push(`Contrôle 1 à ${fmtKg(t1)} (< 370) : un seul créneau de muscle-up par semaine, accessoires à -20 %.`); }
     if (Number(c1.squat) && Number(c1.squat) < 120) { f.sqPauseSat = true; f.notes.push('Squat < 120 au contrôle 1 : le squat léger du samedi devient un 2e squat avec pause.'); }
@@ -206,6 +208,7 @@ export function sessionFor(state, date) {
   if (phase === 'avant') s = { title: 'Avant le début', type: 'rest', items: [info('Mardi 8 décembre', 'Première séance : Smolov J1.')] };
   else if (phase === 'apres') s = { title: d <= new Date(2027, 4, 2) ? 'Semaine sans barre' : 'Après le SGC', type: 'rest', items: [d <= new Date(2027, 4, 2) ? info('Récupération', 'Marche, équilibres, mobilité. Aucune barre jusqu\'au 2 mai.') : info('Plan post-SGC', 'Haltérophilie, crossfit, 5 km, explosivité, composition corporelle pour le 20 juin, en tenant compte des examens du 18 au 23 mai.')] };
   else if (phase === 'smolov') s = smolovDay(ctx);
+  else if (iso(d) >= RECON_START && iso(d) <= RECON_END) s = reconDay(ctx);
   else if (phase === 'decharge') s = dechargeDay(ctx);
   else if (phase === 'vacances') s = vacancesDay(ctx);
   else if (phase === 'examens') s = examensDay(ctx);
@@ -219,7 +222,7 @@ export function sessionFor(state, date) {
   s.week = w; s.phase = phase; s.date = d; s.flags = fl;
   if (s.type !== 'rest' && !s.lieu && ['smolov', 'b1', 'b2', 'peak', 'examens'].includes(phase)) s.lieu = ctx.gym === 'bouygues' ? 'Bouygues' : 'Lieu de Vie';
   s.daily = dailyItems(ctx, s);
-  if (['b1', 'b2', 'peak', 'examens'].includes(phase) && s.type !== 'rest') s.banner = [...(s.banner || []), ...fl.notes];
+  if (['b1', 'b2', 'peak'].includes(phase) && s.type !== 'rest') s.banner = [...(s.banner || []), ...fl.notes];
   return s;
 }
 
@@ -652,6 +655,167 @@ function peakDay(ctx) {
   return done(p2 ? 'Bench lourd B' : 'Bench lourd B + squat léger', LIEU[5], { benchHeavy: true, banner: ['Bouygues : pas de poulie.'] });
 }
 
+// ======================================================================
+// Cycle de reconstruction, 16 déc. 2026 → 21 févr. 2027 (validé le 15 déc. 2026)
+// J1 mardi · J2 mercredi · J3 jeudi repos · J4 vendredi · J5 samedi repos · J6 dimanche · J7 lundi repos.
+// Charges fixées en kg (projections sur squat 90 / bench 82,5 / deadlift 140) ; le RPE du top set décide.
+// ======================================================================
+const RULE_TOP = 'Top set : RPE ≤ 7 → +5 kg squat/deadlift, +2,5 kg bench la fois suivante · RPE 7,5-8,5 → charge prévue · RPE 9 → même charge · RPE ≥ 9,5 ou rep manquée → -5 %.';
+const DROP = 'dernière série à l\'échec + dropset triple (-25 %, échec, -25 %, échec)';
+
+// [type, paramètres] par date. J1/J4/A/X1 : [sqKg, sqSchéma, bKg, bReps, bRpe, boKg, boSchéma]
+// J2 : [sqKg, sqReps, sqBoKg, sqBoSchéma, dKg, dSchéma, bKg, bSchéma] · J6/B : [sqKg, sqReps, sqBoKg, sqBoSchéma, dKg, dReps, dBoKg, dBoSchéma]
+// X2 : [sqKg, sqReps, sqBoKg, sqBoSchéma, bKg, bSchéma] · X3 : [dKg, dReps, dBoKg, dBoSchéma]
+const RECON = {
+  '2026-12-16': ['J2', [77.5, 3, 65, '3 × 4', 90, '5 × 4', 57.5, '4 × 4']],
+  '2026-12-18': ['J4', [72.5, '5 × 3', 70, 3, 'RPE 8', 57.5, '3 × 5']],
+  '2026-12-20': ['J6', [80, 2, 72.5, '2 × 3', 120, 3, 110, '2 × 3']],
+  '2026-12-26': ['A', [67.5, '6 × 4', 72.5, 3, 'RPE 8', 60, '3 × 5']],
+  '2026-12-27': ['B', [82.5, 2, 72.5, '2 × 3', 122.5, 3, 110, '2 × 3']],
+  '2027-01-02': ['A', [70, '6 × 4', 75, 3, 'RPE 8-9', 60, '3 × 5']],
+  '2027-01-03': ['B', [85, 2, 75, '2 × 3', 125, 3, 112.5, '2 × 3']],
+  '2027-01-05': ['J1', [70, '6 × 4', 75, 3, 'RPE 8-9', 62.5, '3 × 5']],
+  '2027-01-06': ['J2', [82.5, 3, 70, '3 × 4', 95, '5 × 4', 60, '4 × 4']],
+  '2027-01-08': ['J4', [75, '5 × 3', 77.5, 2, 'RPE 8-9', 60, '3 × 5']],
+  '2027-01-10': ['J6', [87.5, 2, 77.5, '2 × 3', 127.5, 3, 115, '2 × 3']],
+  '2027-01-12': ['X1', [72.5, '4 × 4', 77.5, 2, 'RPE 8-9', 62.5, '2 × 5']],
+  '2027-01-15': ['X2', [87.5, 2, 72.5, '2 × 4', 62.5, '3 × 4']],
+  '2027-01-17': ['X3', [130, 2, 117.5, '1 × 3']],
+  '2027-01-19': ['X1', [72.5, '4 × 4', 77.5, 2, 'RPE 8-9', 62.5, '2 × 5']],
+  '2027-01-22': ['X2', [87.5, 2, 72.5, '2 × 4', 62.5, '3 × 4'], '90 kg si le top set du 15 janv. était à RPE ≤ 7,5.'],
+  '2027-01-24': ['X3', [132.5, 2, 117.5, '1 × 3']],
+  '2027-02-02': ['J1', [70, '6 × 4', 75, 2, 'RPE 8 au plus', 62.5, '3 × 5']],
+  '2027-02-03': ['J2', [85, 3, 72.5, '3 × 4', 97.5, '5 × 4', 62.5, '4 × 4']],
+  '2027-02-05': ['J4', [77.5, '5 × 3', 77.5, 2, 'RPE 8-9', 62.5, '3 × 5']],
+  '2027-02-07': ['J6', [90, 2, 80, '2 × 3', 130, 3, 117.5, '2 × 3']],
+  '2027-02-09': ['J1', [72.5, '5 × 3', 80, 1, 'RPE 8', 65, '3 × 4']],
+  '2027-02-10': ['J2', [92.5, 1, 75, '3 × 3', 100, '4 × 3', 62.5, '3 × 4']],
+  '2027-02-12': ['J4', [77.5, '4 × 3', 82.5, 1, 'RPE 8-8,5', 65, '2 × 4']],
+  '2027-02-14': ['J6', [95, 1, 80, '2 × 2', 135, 1, 117.5, '1 × 3']],
+};
+
+// Test des 20-21 févr. : [montée, 1er, 2e, 3e si 2e ≤ RPE 8, 3e si 2e à RPE 9]
+export const TEST_FEV = {
+  squat: ['barre × 8 · 50 × 5 · 60 × 3 · 70 × 2 · 80 × 1', 92.5, 100, '107,5 (110 si le 2e était à RPE 7,5)', '102,5-105'],
+  bench: ['barre × 10 · 40 × 5 · 50 × 3 · 60 × 2 · 67,5 × 1', 75, 80, '85 (87,5 si RPE 7,5)', '82,5'],
+  deadlift: ['60 × 5 · 90 × 3 · 110 × 1 · 120 × 1', 130, 140, '147,5 (150 si RPE 7,5)', '142,5-145'],
+};
+
+function rk(ctx, id, name, lift, kg, scheme, extra = {}) {
+  const max = maxAt(ctx.state, lift, ctx.date);
+  return {
+    id, kind: 'main', name, lift, scheme, kg, max, pct: Math.round(kg / max * 1000) / 10,
+    warmup: extra.warmup === undefined ? warmupFor(max, kg / max * 100) : extra.warmup,
+    note: extra.note, cue: extra.cue ?? lift, rest: extra.rest ?? 3,
+  };
+}
+const topNote = (extra) => [RULE_TOP, extra].filter(Boolean).join(' ');
+const rSquatTop = (ctx, kg, reps, xtra) => rk(ctx, 'sq-top', `Squat lourd · top set${reps === 1 ? ' (single)' : ''}`, 'squat', kg, `1 × ${reps} RPE 8`, { note: topNote(xtra || 'Entre les séries : étirement du fléchisseur en squat profond 20 s + flexion de hanche kettlebell 6 × par côté.'), rest: 4 });
+const rSquatBo = (ctx, kg, scheme, pause = true) => rk(ctx, 'sq-bo', pause ? 'Squat back-off · pause 2 s dans le trou' : 'Squat back-off', 'squat', kg, scheme, { warmup: 'Directement après le top set.', note: pause ? 'Pression gardée dans le trou, poussée sur tout le pied (trépied), pas sur les orteils.' : 'Mêmes cues que le top set.' });
+const rSquatTech = (ctx, kg, scheme, light) => rk(ctx, 'sq-tech', light ? 'Squat technique, un peu lourd' : 'Squat technique', 'squat', kg, scheme, { note: light ? 'RPE 7,5. Un cue par série : trépied du pied, bracing 360°, genoux dans l\'axe.' : `RPE 7${/6 × 4/.test(scheme) ? ', tempo 3 s à la descente' : ''}. Un cue par série : trépied du pied, bracing 360°, genoux dans l'axe. Mobilité des fléchisseurs entre les séries.`, rest: 2.5 });
+const rBenchTop = (ctx, kg, reps, rpe) => rk(ctx, 'b-top', `Bench lourd · top set${reps === 1 ? ' (single)' : reps === 2 ? ' (double)' : ' (triplet)'}`, 'bench', kg, `1 × ${reps} ${rpe}`, { note: topNote('Vers le single en fin de cycle : triplet → double → single.'), rest: 4 });
+const rBenchBo = (ctx, kg, scheme, spoto) => rk(ctx, 'b-bo', spoto ? 'Bench back-off · Spoto press (arrêt 1-2 cm)' : 'Bench back-off · pause 2 s', 'bench', kg, scheme, { warmup: 'Directement après le top set.', note: 'RPE 7-8. Faiblesse ciblée : bas du mouvement, pont maintenu, jambes engagées avant de décoller la barre.' });
+const rBenchTech = (ctx, kg, scheme) => rk(ctx, 'b-tech', 'Bench technique · tempo 3 s, pause 1 s', 'bench', kg, scheme, { note: 'RPE 8. Leg drive actif pendant toute la descente.', rest: 2 });
+const rDlTech = (ctx, kg, scheme) => rk(ctx, 'd-tech', 'Deadlift technique · pause sous le genou', 'deadlift', kg, scheme, { note: 'RPE 7. Montée progressive puis séries : pause 1-2 s sous le genou, dos verrouillé. Variante tempo (3 s de descente) possible.', rest: 2 });
+const rDlTop = (ctx, kg, reps) => rk(ctx, 'd-top', `Deadlift lourd · top set${reps === 1 ? ' (single)' : ''}`, 'deadlift', kg, `1 × ${reps} RPE 8`, { note: topNote(), rest: 4 });
+const rDlBo = (ctx, kg, scheme) => rk(ctx, 'd-bo', 'Deadlift back-off', 'deadlift', kg, scheme, { warmup: 'Directement après le top set.' });
+
+const sx = (id, name, scheme, cat, extra = {}) => ({ id, kind: 'acc', name, scheme, cat, finisher: extra.fin === undefined ? DROP : extra.fin, note: extra.note, rest: extra.rest ?? 1.5 });
+const n = (ctx, s = 3) => (ctx.per.k === 's3' ? s - 1 : s);
+
+const echauf = (bench) => routine('echauffement', 'Échauffement 12 min', `Cardio léger 3-4 min · fléchisseurs : étirement en fente basse puis squat profond 2 × 30 s/côté, flexion de hanche kettlebell 6 kg sur le pied 2 × 8/côté (2 s en haut) · bracing : respiration crocodile × 5, maintiens ceinture 2 × 10 s · pied : goblet squat 2 × 5 orteils levés (trépied)${bench ? ' · bench : extensions thoraciques 1 × 10, dislocates 1 × 10, leg drive à vide 2 × 3 s' : ''} · montée en charge, un cue par série`, 'mobRepos_squat');
+const troncR = (ctx, combo) => sx('tronc', `Tronc · vacuum + ${combo}`, `${n(ctx)} × vacuum 20-30 s + ${combo === 'crunch poulie + roulette' ? '8-12 + 6-10' : combo === 'crunch oblique poulie + roulette' ? '10-12/côté + 6-10' : combo === 'crunch poulie + crunch oblique poulie' ? '8-12 + 10-12/côté' : '10-15 + 6-10'}`, 'tronc', { fin: null, note: 'En superset, 3 tours. Vacuum : expiration complète, nombril rentré, tenir.' });
+
+const accPostA = (ctx) => [
+  sx('ss-tvert-tri', 'Superset tirage vertical prise large + extension triceps poulie corde', `${n(ctx)} × 8-12 + ${n(ctx)} × 10-12`, 'dos', { note: 'Départ triceps : 35 kg × 10.' }),
+  sx('ss-thoriz-lat', 'Superset tirage horizontal prise large + élévations latérales poulie', `${n(ctx)} × 10-12 + ${n(ctx)} × 12-15`, 'dos', { note: 'Départ tirage : 45 kg × 12.' }),
+];
+const accPostB = (ctx) => [
+  sx('ss-thoriz-triover', 'Superset tirage horizontal prise large + extension triceps poulie au-dessus de la tête', `${n(ctx)} × 10-12 + ${n(ctx)} × 10-12`, 'dos'),
+  sx('ss-pull-rear', 'Superset pullover poulie + rear delt fly unilatéral poulie', `${n(ctx)} × 10-12 + ${n(ctx)} × 12-15`, 'delts'),
+];
+const accPostBouygues = (ctx) => [
+  sx('ss-tract-trih', 'Superset tractions prise large + extension triceps haltère au-dessus de la tête', '3 × (max - 1) + 3 × 10-12', 'dos', { note: 'Bouygues : pas de poulie.' }),
+  sx('ss-row-lat', 'Superset rowing haltère unilatéral + élévations latérales haltères', '3 × 10-12 + 3 × 12-15', 'dos'),
+];
+const accAnt = (ctx) => [
+  sx('ss-incl-bay', 'Superset développé incliné haltères + bayesian curl', `${n(ctx)} × 8-12 + ${n(ctx)} × 10-12`, 'pecs'),
+  sx('ss-ohp-ez', 'Superset développé militaire haltères + curl barre EZ', `${n(ctx, 2)} × 8-10 + ${n(ctx)} × 8-12`, 'biceps', { note: 'OHP modéré : le bench travaille déjà les épaules antérieures.' }),
+  sx('ss-legext-curl', 'Superset leg extension + leg curl', `${n(ctx)} × 10-15 + ${n(ctx)} × 10-15`, 'jambes'),
+];
+const accAntLight = () => [sx('ss-incl-curl', 'Superset développé incliné haltères + curl incliné haltères', '2 × 10-12 + 2 × 10-12', 'pecs', { note: 'Léger, 1-2 reps de marge sauf la dernière série. Bouygues : haltères.' })];
+
+const LIEUX = { 1: 'Lieu de Vie, 18h-20h45', 2: 'Lieu de Vie, 16h30-20h45', 4: 'Lieu de Vie, 16h30-20h30', 6: 'Bouygues, 16h-18h', 5: 'Bouygues, 16h-18h' };
+const CARDIO = skill('cardio', 'Cardio zone 2, 30-40 min', 'Vélo, rameur ou marche inclinée. Tu peux parler en phrases complètes.', { cue: 'cardio' });
+const MOBI = skill('mobilite', 'Mobilité 15-20 min', 'Fléchisseurs de hanche (fente basse, squat profond, flexion kettlebell 6 kg), chevilles, thoracique, vacuum 3 × 30 s');
+
+function reconDay(ctx) {
+  const { wd, date } = ctx, d = iso(date), phase = ctx.phase;
+  const R = RECON[d];
+  if (R) {
+    const [type, p, extraNote] = R;
+    const items = [];
+    const out = (title, extra = {}) => ({ title, type: 'train', lieu: LIEUX[wd], items, ...extra });
+    if (type === 'J1' || type === 'A' || type === 'X1') {
+      items.push(echauf(true), rSquatTech(ctx, p[0], p[1]), rBenchTop(ctx, p[2], p[3], p[4]), rBenchBo(ctx, p[5], p[6], false));
+      if (type === 'J1') items.push(...accPostA(ctx), troncR(ctx, 'crunch poulie + roulette'));
+      if (type === 'A') items.push(...accPostBouygues(ctx), troncR(ctx, 'crunch au sol lesté + roulette'));
+      const t = { J1: 'J1 · squat technique + bench lourd + chaîne postérieure', A: 'Fêtes A · squat technique + bench lourd + dos', X1: 'Examens · squat technique + bench lourd' }[type];
+      return out(t, { benchHeavy: true, banner: type === 'X1' ? ['Examens : 1 h 15 maximum, sans accessoires.'] : type === 'A' ? ['Salles SUAPS fermées : Bouygues, 1 h 50, sans poulie.'] : [] });
+    }
+    if (type === 'J2') {
+      items.push(echauf(true), rSquatTop(ctx, p[0], p[1]), rSquatBo(ctx, p[2], p[3]), rDlTech(ctx, p[4], p[5]), rBenchTech(ctx, p[6], p[7]), ...accAnt(ctx), troncR(ctx, 'crunch oblique poulie + roulette'));
+      return out('J2 · squat lourd + deadlift et bench techniques + chaîne antérieure', { banner: ['Séance la plus longue (~2 h). Superset autorisé : back-off squat pause avec le bench technique, jamais pendant le top set.'] });
+    }
+    if (type === 'J4') {
+      items.push(echauf(true), rSquatTech(ctx, p[0], p[1], true), rBenchTop(ctx, p[2], p[3], p[4]), rBenchBo(ctx, p[5], p[6], true), ...accPostB(ctx), troncR(ctx, 'crunch poulie + crunch oblique poulie'));
+      return out('J4 · squat un peu lourd + bench lourd + chaîne postérieure', { benchHeavy: true });
+    }
+    if (type === 'J6' || type === 'B') {
+      items.push(echauf(false), rSquatTop(ctx, p[0], p[1]), rSquatBo(ctx, p[2], p[3], false), rDlTop(ctx, p[4], p[5]), rDlBo(ctx, p[6], p[7]), ...accAntLight());
+      return out(type === 'B' ? 'Fêtes B · squat lourd + deadlift lourd' : 'J6 · gros jour : squat lourd + deadlift lourd', { banner: ['Bouygues : 1 h 50 maximum, sans poulie.'] });
+    }
+    if (type === 'X2') {
+      items.push(echauf(true), rSquatTop(ctx, p[0], p[1], extraNote), rSquatBo(ctx, p[2], p[3]), rBenchTech(ctx, p[4], p[5]));
+      return out('Examens · squat lourd + bench technique', { banner: ['Examens : 1 h 15 maximum, sans accessoires.'] });
+    }
+    if (type === 'X3') {
+      items.push(echauf(false), rDlTop(ctx, p[0], p[1]), rDlBo(ctx, p[2], p[3]));
+      return out('Examens · deadlift lourd', { banner: ['Examens : séance courte. Elle saute en premier si les révisions débordent.'] });
+    }
+  }
+  if (phase === 'fetes') {
+    return restDay(wd === 0 ? 'Repos complet' : 'Repos actif (maison)', wd === 0 ? [] : [CARDIO, MOBI], { banner: ['Salles SUAPS fermées jusqu\'au 3 janvier : séances à Bouygues le week-end.'] });
+  }
+  if (phase === 'examens') return restDay('Repos (révisions)', wd === 0 ? [] : [skill('cardio', 'Cardio léger 20-30 min (optionnel)', 'Marche rapide ou vélo, pour décrocher des révisions', { cue: 'cardio' }), MOBI], { banner: ['Examens : 3 séances courtes, les études passent d\'abord.'] });
+  if (phase === 'vacances') {
+    const base = { banner: ['Vacances sans salle : c\'est la décharge du cycle. Retour mardi 2 février.'] };
+    if (wd === 0 || wd === 2 || wd === 4) return { title: 'Vacances · cardio', type: 'light', items: [CARDIO, MOBI], ...base };
+    if (wd === 1 || wd === 5) return { title: 'Vacances · poids du corps', type: 'light', items: [skill('pdc', 'Séance au poids du corps', 'Pompes tempo 3 × 8-12 · gainage creux 3 × 30 s · dead bug 3 × 8/côté · vacuum 3 × 30 s'), MOBI], ...base };
+    return restDay('Repos', [MOBI], base);
+  }
+  if (phase === 'testfev') {
+    const base = { banner: ['Semaine du test : salles SUAPS fermées. Rien de nouveau, sommeil prioritaire.'] };
+    if (wd === 1) return { title: 'Rappel léger avant le test', type: 'light', lieu: 'Bouygues si accessible, sinon maison', items: [echauf(true), rk(ctx, 'sq-light', 'Squat', 'squat', 72.5, '3 × 2'), rk(ctx, 'b-light', 'Bench', 'bench', 65, '3 × 2'), rk(ctx, 'd-light', 'Deadlift', 'deadlift', 105, '2 × 2'), info('Sans accès', 'Maison : mobilité et 2 tours faciles de pompes, gainage, dead bug.')], ...base };
+    if (wd === 5 || wd === 6) {
+      const lifts = wd === 5 ? ['squat', 'bench'] : ['deadlift'];
+      const items = [echauf(wd === 5)];
+      for (const l of lifts) {
+        const [warm, a1, a2, a3, a3b] = TEST_FEV[l];
+        items.push({ id: `test-${l}`, kind: 'test', name: `Test ${LIFT_NAMES[l].toLowerCase()} · 3 essais`, lift: l, scheme: '3 × 1', kg: a2, max: maxAt(ctx.state, l, ctx.date), testId: 'fev', warmup: warm, cue: l, rest: 5,
+          note: `1er ${fmtKg(a1)} (RPE 7) · 2e ${fmtKg(a2)} (RPE 8-8,5) · 3e : ${a3} si le 2e est à RPE ≤ 8, ${a3b} s'il est à RPE 9. 4-5 min entre les essais, chaque essai filmé${l === 'bench' ? ', pause marquée' : ''}. Résultat à saisir dans Contrôles.` });
+      }
+      return { title: wd === 5 ? 'Test de février · squat et bench' : 'Test de février · deadlift', type: 'test', lieu: 'Bouygues, 16h-18h', items, banner: ['Pas de 4e essai. Un essai arraché avec l\'appui sur les orteils ne compte pas pour calibrer la suite.'] };
+    }
+    if (wd === 3) return restDay('Mobilité seule', [MOBI], base);
+    return restDay(wd === 0 ? 'Repos complet' : 'Repos', wd === 0 ? [] : [MOBI], base);
+  }
+  // Semaines de split complet : jours sans séance
+  if (wd === 0) return restDay('J7 · repos complet');
+  if (wd === 3 || wd === 5) return restDay(`J${wd === 3 ? 3 : 5} · repos, cardio et mobilité`, [CARDIO, MOBI]);
+  return restDay('Repos', [MOBI]);
+}
+
 export function weekSummary(state, w) {
   const days = [];
   for (let i = 0; i < 7; i++) { const d = addDays(weekStart(w), i); days.push({ date: d, s: sessionFor(state, d) }); }
@@ -659,7 +823,7 @@ export function weekSummary(state, w) {
 }
 
 export const WEEK_EVENTS = {
-  1: 'Début mardi 8 déc.', 3: 'Décharge maison · test squat dim. 27 déc.', 4: 'Reprise Bouygues sam. 2 / dim. 3', 6: 'Examens : maintien (dès le 11)', 7: 'Examens : maintien',
-  8: 'Vacances sans salle', 9: 'Retour : -10 %', 11: 'Contrôle 1 · sam. 20 / dim. 21 févr.', 15: 'Contrôle 2 · 15-16 mars',
+  1: 'Smolov (arrêté)', 2: 'Reconstruction dès le mer. 16 déc.', 3: 'Fêtes : Bouygues sam. 26 / dim. 27', 4: 'Fêtes : Bouygues sam. 2 / dim. 3', 5: 'Split complet', 6: 'Examens : maintien', 7: 'Examens : maintien',
+  8: 'Vacances sans salle (décharge)', 9: 'Retour progressif', 10: 'Singles RPE 8', 11: 'Test sam. 20 / dim. 21 févr.', 12: 'Ancien plan à refaire (prog pré-SGC)', 15: 'Contrôle 2 · 15-16 mars',
   17: 'Lun. 29 mars férié', 18: 'Dernières lourdes ven. 9 / sam. 10 avril', 19: 'Semaine légère (Bouygues)', 20: 'SGC samedi 24 avril',
 };

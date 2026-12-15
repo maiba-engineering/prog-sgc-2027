@@ -181,3 +181,13 @@ details.tview td, details.tview th { border-top: 1px solid var(--line); padding:
 #ctip[hidden] { display: none; }
 .grid2 > * { min-width: 0; }
 .row2 input { flex: 1; min-width: 0; }
+/* Points à optimiser */
+.optbox { margin-top: 8px; }
+.optline { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.optline.ok span { text-decoration: line-through; opacity: .6; }
+.optline button { flex: none; }
+.optadd { display: flex; gap: 6px; margin-top: 6px; }
+.optadd input { flex: 1; min-width: 0; }
+.optadd button { flex: none; background: var(--card2); color: var(--tx); border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+.optcard { border-left: 4px solid var(--warn); }
+.btn.sm { padding: 5px 9px; font-size: 13px; }

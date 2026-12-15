@@ -44,7 +44,7 @@ export const CUES = {
     title: 'Équilibres, L-sit, compression',
     lines: ['Préparation : cercles de poignets, appuis paumes puis dos des mains 2 × 10, ouverture d\'épaule contre le banc 2 × 30 s, gainage creux 2 × 20 s', 'Ligne ventre au mur 3 × 30-45 s : bras verrouillés, épaules aux oreilles, côtes rentrées (critère 3 × 60 s)', 'Sorties du mur : mains à 20 cm, décoller un talon puis l\'autre, 6 × 10-20 s', 'Lancers libres 8-10 : doigts si ça tombe vers le dos, talon de la main vers l\'avant. Arrêt si la ligne se dégrade', 'Sortie en roue 5 répétitions avant tout lancer libre', 'L-sit : appui → tuck → une jambe → complet, 5 × 10-15 s, échelon suivant à 3 × 20 s (objectif 30 s en avril)', 'Compression : pike pulses 3 × 10, levers en pancake 3 × 8, pike actif 2 × 30 s, relevés genoux-poitrine suspendu 2 × 8'],
   },
-  mobRepos_squat: { title: 'Mobilité pendant les repos', lines: ['90/90 avec transitions', 'Chevilles en fente au mur', 'Couch stretch 30 s', '30-45 s puis 1 min de repos réel'] },
+  mobRepos_squat: { title: 'Mobilité pendant les repos', lines: ['Étirement du fléchisseur de hanche en squat profond, 20 s', 'Flexion de hanche avec kettlebell de 6 kg sur le pied, 6 par côté, 2 s en haut', 'Chevilles en fente au mur', 'Avant la série suivante : trépied du pied, orteils relâchés, bracing 360°'] },
   mobRepos_bench: { title: 'Mobilité pendant les repos', lines: ['Extensions thoraciques sur le banc', 'Étirement des dorsaux bras au-dessus de la tête', 'Rotations externes à vide', '30-45 s puis 1 min de repos réel'] },
   mobRepos_deadlift: { title: 'Mobilité pendant les repos', lines: ['Fente basse avec ouverture thoracique', 'Cat-camel', 'Hip airplane sans charge', '30-45 s puis 1 min de repos réel'] },
   mobHanche: {

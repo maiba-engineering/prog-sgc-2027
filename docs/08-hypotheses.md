@@ -2,6 +2,16 @@
 
 Ce que les documents laissaient ouvert et que l'app a tranché. À corriger si besoin.
 
+## Cycle de reconstruction (15 déc. 2026)
+- **Jours** : J1 mardi, J2 mercredi, J4 vendredi (Lieu de Vie, poulies), J6 dimanche (Bouygues, sans poulie). J3 jeudi et J5 samedi : cardio et mobilité. J7 lundi : repos complet.
+- **Calendrier** : fêtes, examens, vacances et fermetures repris du calendrier du 7 déc. Bouygues supposé ouvert les week-ends des fêtes.
+- **Charges** : fixées en kg (projections sur squat 90, bench 82,5, deadlift 140) ; le RPE du top set les ajuste (voir Cycle de reconstruction).
+- **Maxima de départ** : passés à 90 / 82,5 / 140 si les anciennes valeurs (110 / 82,5 / 150) n'avaient pas été modifiées.
+- **Muscle-up, HSPU, tractions lestées** : sortis du cycle (absents du nouveau split). Équilibres quotidiens conservés.
+- **Après le 21 févr.** : l'ancien plan reste affiché en attendant la prog pré-SGC.
+
+## Plan initial (7 déc. 2026)
+
 - **Semaines** : du lundi au dimanche, numérotées S1 (7 déc.) à S20 (19 avril) pour le repère. Les phases suivent le calendrier validé le 7 décembre.
 - **Charges** : arrondies à 2,5 kg, calculées sur le max en cours. Un résultat saisi dans Contrôles devient le nouveau max dès le lendemain du test.
 - **Suggestion du journal** : dès que tu saisis charge et RPE, l'app applique la règle prioritaire (RPE ≤ 7 → +2,5 kg).
