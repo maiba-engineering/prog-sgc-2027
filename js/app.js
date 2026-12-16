@@ -374,6 +374,11 @@ function copyBilan(w) {
   const pains = isos.filter((d) => state.sess[d]?.douleurZone).map((d) => `${P.fmtDate(P.fromIso(d), false)} : ${state.sess[d].douleurZone} ${state.sess[d].douleur ?? ''}/10`).join(' ; ');
   const notes = isos.map((d) => state.notes[d] ? `${P.fmtDate(P.fromIso(d), false)} : ${state.notes[d]}` : '').filter(Boolean).join(' | ');
   const opts = state.opt.filter((o) => isos.includes(o.d)).map((o) => `${optLabel(o)} (${P.fmtDate(P.fromIso(o.d), false)}) : ${o.txt}${o.ok ? ' [réglé]' : ''}`).join(' ; ');
+  const wEnd = days[6].date, wNow = J.weightAvg(state, wEnd), wPrev = J.weightAvg(state, P.addDays(wEnd, -7));
+  const nPes = isos.filter((d) => state.weight?.[d]).length;
+  const poids = state.weightOff ? 'pesée arrêtée' : wNow ? `moyenne 7 j ${P.fmtKg(wNow)} kg${wPrev ? ` (semaine précédente ${P.fmtKg(wPrev)} kg, ${wNow - wPrev >= 0 ? '+' : ''}${P.fmtKg(Math.round((wNow - wPrev) * 10) / 10)} kg, ${((wNow - wPrev) / wPrev * 100).toFixed(1).replace('.', ',')} %)` : ''}, ${nPes}/7 pesées` : `moins de 4 pesées (${nPes}/7)`;
+  const hrs = isos.map((d) => J.sleepHours(state.day[d])).filter(Boolean);
+  const dNotes = isos.filter((d) => state.day[d]?.note).map((d) => `${P.fmtDate(P.fromIso(d), false)} : ${state.day[d].note}`).join(' | ');
   const txt = `BILAN SEMAINE S${w} — ${P.fmtDate(days[0].date, false)} → ${P.fmtDate(days[6].date, false)}
 Séances faites : ${doneDays.length}/${trains.length}${missed ? ` (manquées : ${missed} — pourquoi : )` : ''}
 Squat : ${liftLine('squat')}${pts(['bracing', 'hanches', 'genoux']) ? ` — bracing/hanches/genoux ${pts(['bracing', 'hanches', 'genoux'])}` : ''} — sensations :
@@ -382,13 +387,14 @@ Deadlift : ${liftLine('deadlift')}${pts(['slack']) ? ` — slack ${pts(['slack']
 Vidéo de la semaine : ${vids || 'aucune'} — ce que je vois :
 Tractions / HSPU / muscle-up : ${gym}
 Équilibres : meilleur temps au mur ${best('eqMur') || '?'} s, libre ${best('eqLibre') || '?'} s, L-sit : ${lsit}
-Sommeil : lever tenu ${held}/7 jours, lever moyen ${avgT('lever')}, coucher moyen ${avgT('coucher')}${sq.length ? `, qualité ${(sq.reduce((a, b) => a + b, 0) / sq.length).toFixed(1).replace('.', ',')}/5` : ''}
+Poids : ${poids}
+Sommeil : ${hrs.length ? `${P.fmtKg(Math.round(hrs.reduce((a, b) => a + b, 0) / hrs.length * 10) / 10)} h en moyenne (${hrs.length} nuits notées), ` : ''}lever tenu ${held}/7 jours, lever moyen ${avgT('lever')}, coucher moyen ${avgT('coucher')}${sq.length ? `, qualité ${(sq.reduce((a, b) => a + b, 0) / sq.length).toFixed(1).replace('.', ',')}/5` : ''}
 Marche et mouvement : ${marche}/7 jours avec de la marche notée
 Alimentation : meal prep ${yes('mealprep')} j, fast-food ${yes('fastfood')}, alcool ${yes('alcool')}${faim.length ? `, faim moyenne ${(faim.reduce((a, b) => a + b, 0) / faim.length).toFixed(1).replace('.', ',')}/5` : ''} — envies :
 Douleurs ou alertes : ${pains || 'aucune'}
 Contrôles continus ou contraintes à venir :
 Question ou décision à trancher :
-${opts ? 'Points à optimiser notés en séance : ' + opts + '\n' : ''}${notes ? 'Notes de la semaine : ' + notes : ''}`;
+${opts ? 'Points à optimiser notés en séance : ' + opts + '\n' : ''}${dNotes ? 'Notes du jour : ' + dNotes + '\n' : ''}${notes ? 'Notes de la semaine : ' + notes : ''}`;
   navigator.clipboard?.writeText(txt).then(() => alertBox('Bilan copié.'), () => download(`bilan-S${w}.txt`, txt, 'text/plain'));
 }
 

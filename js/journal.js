@@ -168,6 +168,7 @@ export function dayFormHtml(state, dIso) {
     <label>Marche (min)<input inputmode="numeric" data-d="marche" value="${esc(f.marche ?? '')}"></label></div>
     <div class="toggles">${[['mealprep', 'Meal prep'], ['fastfood', 'Fast-food'], ['alcool', 'Alcool']].map(([k, n]) => `<label class="chk"><input type="checkbox" data-d="${k}" ${f[k] ? 'checked' : ''}> ${n}</label>`).join('')}</div>
     <div class="fl">Faim (ressenti)</div>${scale('d_faim', f.faim, 5, '1 peu · 5 forte')}
+    <label class="full">Note du jour (repas marquants, énergie, stress, envies)<textarea data-d="note">${esc(f.note || '')}</textarea></label>
   </div>`;
 }
 
