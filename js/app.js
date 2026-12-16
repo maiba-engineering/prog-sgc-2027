@@ -278,7 +278,7 @@ function renderTech() { view.innerHTML = `<article class="doc">${md(DOCS.techniq
 
 const MORE = [
   ['cycle', 'Cycle de reconstruction (déc.-févr.)'], ['technique', 'Fiche technique'], ['programme', 'Programme SGC initial (Smolov, à refaire après février)'], ['controle', 'Points de contrôle et règles'], ['hypertrophie', 'Hypertrophie et mobilité'],
-  ['hygiene', 'Hygiène de vie'], ['rituels', 'Rituels, données et bilan'], ['hypotheses', 'Hypothèses de l\'app'],
+  ['diete', 'Diète (meal prep, menus, snacks, compléments)'], ['hygiene', 'Hygiène de vie'], ['rituels', 'Rituels, données et bilan'], ['hypotheses', 'Hypothèses de l\'app'],
 ];
 let moreDoc = null;
 function renderMore() {
