@@ -202,11 +202,9 @@ export const refWeight = (state, d) => weightAvg(state, d) || lastWeight(state, 
 export const protTarget = (state, d) => Math.round(2 * refWeight(state, d) / 5) * 5;
 
 export function weightHtml(state, dIso, isTrain) {
-  const d = P.fromIso(dIso), f = state.day?.[dIso] || {}, n = nutri(state);
+  const d = P.fromIso(dIso);
   const w = num(state.weight?.[dIso]), avg = weightAvg(state, d), prev = weightAvg(state, P.addDays(d, -7));
   const cut = dIso < CUT_END, ref = refWeight(state, d);
-  const kT = isTrain ? n.kcalTrain : n.kcalRest, pT = protTarget(state, d);
-  const kcal = num(f.kcal), prot = num(f.prot);
   const delta = avg && prev ? avg - prev : null;
   const pct = delta != null ? delta / prev * 100 : null;
   let trend = '';
@@ -216,13 +214,6 @@ export function weightHtml(state, dIso, isTrain) {
     <div class="logrow"><input inputmode="decimal" id="wIn" placeholder="kg" value="${w ?? ''}"><button class="btn" id="wSave">Enregistrer</button></div>
     <p class="meta">${avg ? `Moyenne 7 j : <b>${P.fmtKg(avg)} kg</b>${trend}` : 'Moyenne 7 j dès 4 pesées dans la semaine.'}</p>
     <p class="meta">${cut ? `Sèche jusqu'au 22 févr. : perte cible ≈ ${P.fmtKg(Math.round(ref * 0.005 * 100) / 100)} kg/sem (0,5 %). Au-delà de 1 %/sem : +150 kcal. Stable deux semaines : −150 kcal.` : 'Pic : maintenance, poids stable.'}</p>
-    <div class="grid2"><label>Calories (kcal)<input inputmode="numeric" data-d="kcal" value="${esc(f.kcal ?? '')}" placeholder="${kT}"></label>
-    <label>Protéines (g)<input inputmode="numeric" data-d="prot" value="${esc(f.prot ?? '')}" placeholder="${pT}"></label></div>
-    <p class="meta">Cible du jour (${isTrain ? 'entraînement' : 'repos'}) : <b>${kT} kcal</b>${kcal ? ` (${kcal - kT >= 0 ? '+' : ''}${kcal - kT})` : ''} · <b>${pT} g</b> de protéines${prot ? ` (${prot - pT >= 0 ? '+' : ''}${prot - pT})` : ''}</p>
-    <details><summary class="meta">Régler les cibles caloriques</summary>
-    <div class="grid2"><label>Jour d'entraînement<input inputmode="numeric" data-n="kcalTrain" value="${n.kcalTrain}"></label>
-    <label>Jour de repos<input inputmode="numeric" data-n="kcalRest" value="${n.kcalRest}"></label></div>
-    <p class="note">Point de départ = hypothèse, recalée chaque dimanche au bilan. La force passe avant la sèche. Fatigue persistante, vertiges, troubles du cycle, douleur articulaire : médecin.</p></details>
     <p class="note"><button class="link" id="wOff">${state.weightOff ? 'Reprendre la pesée' : 'Mettre la pesée en pause'}</button></p>
   </div>`;
 }
@@ -233,8 +224,6 @@ export function bindWeight(root, state, dIso, save, rerender) {
     if (!v || v < 30 || v > 250) return;
     state.weight[dIso] = v; save(); rerender();
   });
-  root.querySelectorAll('[data-n]').forEach((i) => i.addEventListener('change', () => { const v = num(i.value); if (!v) return; state.nutri = { ...nutri(state), [i.dataset.n]: Math.round(v) }; save(); rerender(); }));
-  root.querySelectorAll('#wbox [data-d]').forEach((i) => i.addEventListener('change', () => rerender()));
   root.querySelector('#wOff')?.addEventListener('click', () => { state.weightOff = !state.weightOff; save(); rerender(); });
 }
 

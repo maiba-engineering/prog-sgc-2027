@@ -36,8 +36,7 @@
 | Meal prep / fast-food / alcool | oui/non |
 | Faim (ressenti, jamais une quantité) | 1 à 5 |
 | Poids du matin | kg |
-| Calories | kcal |
-| Protéines | g |
+| Repas | un tap par portion (catalogue du guide Diète, batchs du dimanche pesés), saisie libre ; calories et protéines totalisées automatiquement |
 
 ### Mensuel (premier dimanche : 3 janv., 7 févr., 7 mars, 4 avril, 2 mai, 6 juin)
 Mensurations (taille, hanches, cou, cuisse, bras, en cm), photos face / profil / dos et vidéo courte du physique, mêmes conditions (matin, même lumière, même tenue). Rangées dans le dossier de suivi de l'app, par date.

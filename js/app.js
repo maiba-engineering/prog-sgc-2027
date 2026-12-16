@@ -4,6 +4,7 @@ import { DOCS } from './docs.js';
 import { md } from './md.js';
 import * as J from './journal.js';
 import { renderSuivi } from './suivi.js';
+import * as F from './food.js';
 
 const KEY = 'sgc2027';
 const state = Object.assign({ start: { ...P.DEFAULT_MAX }, tests: {}, log: {}, done: {}, notes: {}, sets: {}, sess: {}, day: {}, weight: {}, mens: {}, opt: [] }, JSON.parse(localStorage.getItem(KEY) || '{}'));
@@ -134,7 +135,9 @@ function renderToday() {
     <h4 class="sec">Journal du jour</h4>
     ${J.MONTHLY.includes(dIso) ? '<div class="banner">Premier dimanche du mois : mensurations, photos et vidéo du physique dans l\'onglet Suivi.</div>' : ''}
     ${J.dayFormHtml(state, dIso)}
-    ${J.weightHtml(state, dIso, ['train', 'test', 'comp'].includes(s.type))}
+    ${J.weightHtml(state, dIso)}
+    <h4 class="sec">Repas</h4>
+    ${F.foodHtml(state, dIso, ['train', 'test', 'comp'].includes(s.type))}
     <h4 class="sec">Notes du jour</h4>
     <textarea id="dnote" placeholder="Sensations, contraintes, contrôles continus à venir…">${esc(state.notes[dIso] || '')}</textarea>`;
 
@@ -152,6 +155,7 @@ function renderToday() {
   bindOpt(view, s, dIso, () => keep(render));
   J.bindForms(view, state, dIso, save, () => keep(render));
   J.bindWeight(view, state, dIso, save, () => keep(render));
+  F.bindFood(view, state, dIso, save, () => keep(render));
   view.querySelectorAll('[data-timer]').forEach((b) => b.addEventListener('click', () => startTimer(Number(b.dataset.timer) * 60)));
   $('#dnote').addEventListener('change', (e) => { state.notes[dIso] = e.target.value; save(); });
 }
