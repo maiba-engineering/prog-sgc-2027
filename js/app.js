@@ -134,7 +134,7 @@ function renderToday() {
     <h4 class="sec">Journal du jour</h4>
     ${J.MONTHLY.includes(dIso) ? '<div class="banner">Premier dimanche du mois : mensurations, photos et vidéo du physique dans l\'onglet Suivi.</div>' : ''}
     ${J.dayFormHtml(state, dIso)}
-    ${J.weightHtml(state, dIso)}
+    ${J.weightHtml(state, dIso, ['train', 'test', 'comp'].includes(s.type))}
     <h4 class="sec">Notes du jour</h4>
     <textarea id="dnote" placeholder="Sensations, contraintes, contrôles continus à venir…">${esc(state.notes[dIso] || '')}</textarea>`;
 
@@ -338,11 +338,11 @@ function exportCsv() {
 }
 
 function exportDaysCsv() {
-  const rows = [['Date', 'Coucher', 'Lever', 'Sommeil (h)', 'Qualité sommeil', 'Énergie', 'Équilibres (min)', 'Mur (s)', 'Libre (s)', 'L-sit', 'Marche (min)', 'Meal prep', 'Fast-food', 'Alcool', 'Faim', 'Notes']];
-  const keys = [...new Set([...Object.keys(state.day), ...Object.keys(state.notes)])].sort();
+  const rows = [['Date', 'Coucher', 'Lever', 'Sommeil (h)', 'Qualité sommeil', 'Énergie', 'Équilibres (min)', 'Mur (s)', 'Libre (s)', 'L-sit', 'Marche (min)', 'Meal prep', 'Fast-food', 'Alcool', 'Faim', 'Poids (kg)', 'Calories', 'Protéines (g)', 'Notes']];
+  const keys = [...new Set([...Object.keys(state.day), ...Object.keys(state.notes), ...Object.keys(state.weight || {})])].sort();
   for (const d of keys) {
     const f = state.day[d] || {};
-    rows.push([d, f.coucher, f.lever, J.sleepHours(f) ?? '', f.sommeilQ, f.energie, f.eqMin, f.eqMur, f.eqLibre, f.lsit, f.marche, f.mealprep ? 'oui' : '', f.fastfood ? 'oui' : '', f.alcool ? 'oui' : '', f.faim, state.notes[d] || '']);
+    rows.push([d, f.coucher, f.lever, J.sleepHours(f) ?? '', f.sommeilQ, f.energie, f.eqMin, f.eqMur, f.eqLibre, f.lsit, f.marche, f.mealprep ? 'oui' : '', f.fastfood ? 'oui' : '', f.alcool ? 'oui' : '', f.faim, state.weight?.[d] ?? '', f.kcal ?? '', f.prot ?? '', state.notes[d] || '']);
   }
   download('journal-jours-sgc2027.csv', csvOut(rows), 'text/csv');
 }
@@ -376,9 +376,11 @@ function copyBilan(w) {
   const opts = state.opt.filter((o) => isos.includes(o.d)).map((o) => `${optLabel(o)} (${P.fmtDate(P.fromIso(o.d), false)}) : ${o.txt}${o.ok ? ' [réglé]' : ''}`).join(' ; ');
   const wEnd = days[6].date, wNow = J.weightAvg(state, wEnd), wPrev = J.weightAvg(state, P.addDays(wEnd, -7));
   const nPes = isos.filter((d) => state.weight?.[d]).length;
-  const poids = state.weightOff ? 'pesée arrêtée' : wNow ? `moyenne 7 j ${P.fmtKg(wNow)} kg${wPrev ? ` (semaine précédente ${P.fmtKg(wPrev)} kg, ${wNow - wPrev >= 0 ? '+' : ''}${P.fmtKg(Math.round((wNow - wPrev) * 10) / 10)} kg, ${((wNow - wPrev) / wPrev * 100).toFixed(1).replace('.', ',')} %)` : ''}, ${nPes}/7 pesées` : `moins de 4 pesées (${nPes}/7)`;
+  const poids = state.weightOff ? 'pesée en pause' : wNow ? `moyenne 7 j ${P.fmtKg(wNow)} kg${wPrev ? ` (semaine précédente ${P.fmtKg(wPrev)} kg, ${wNow - wPrev >= 0 ? '+' : ''}${P.fmtKg(Math.round((wNow - wPrev) * 10) / 10)} kg, ${((wNow - wPrev) / wPrev * 100).toFixed(1).replace('.', ',')} %)` : ''}, pesées ${isos.map((d) => state.weight?.[d] ? P.fmtKg(Number(state.weight[d])) : '–').join(' / ')}` : `moins de 4 pesées (${nPes}/7)`;
   const hrs = isos.map((d) => J.sleepHours(state.day[d])).filter(Boolean);
-  const dNotes = isos.filter((d) => state.day[d]?.note).map((d) => `${P.fmtDate(P.fromIso(d), false)} : ${state.day[d].note}`).join(' | ');
+  const nu = J.nutri(state), isTr = (x) => ['train', 'test', 'comp'].includes(x.s.type);
+  const nAvg = (k, pred) => { const v = days.filter(pred).map(({ date }) => Number(state.day[P.iso(date)]?.[k])).filter((x) => x > 0); return v.length ? `${Math.round(v.reduce((a, b) => a + b, 0) / v.length)} (${v.length} j)` : '?'; };
+  const kcalLine = `Calories : entraînement ${nAvg('kcal', isTr)} pour ${nu.kcalTrain} cible, repos ${nAvg('kcal', (x) => !isTr(x))} pour ${nu.kcalRest} cible ; protéines ${nAvg('prot', () => true)} g/j pour ${J.protTarget(state, wEnd)} g cible`;
   const txt = `BILAN SEMAINE S${w} — ${P.fmtDate(days[0].date, false)} → ${P.fmtDate(days[6].date, false)}
 Séances faites : ${doneDays.length}/${trains.length}${missed ? ` (manquées : ${missed} — pourquoi : )` : ''}
 Squat : ${liftLine('squat')}${pts(['bracing', 'hanches', 'genoux']) ? ` — bracing/hanches/genoux ${pts(['bracing', 'hanches', 'genoux'])}` : ''} — sensations :
@@ -388,13 +390,14 @@ Vidéo de la semaine : ${vids || 'aucune'} — ce que je vois :
 Tractions / HSPU / muscle-up : ${gym}
 Équilibres : meilleur temps au mur ${best('eqMur') || '?'} s, libre ${best('eqLibre') || '?'} s, L-sit : ${lsit}
 Poids : ${poids}
+${kcalLine}
 Sommeil : ${hrs.length ? `${P.fmtKg(Math.round(hrs.reduce((a, b) => a + b, 0) / hrs.length * 10) / 10)} h en moyenne (${hrs.length} nuits notées), ` : ''}lever tenu ${held}/7 jours, lever moyen ${avgT('lever')}, coucher moyen ${avgT('coucher')}${sq.length ? `, qualité ${(sq.reduce((a, b) => a + b, 0) / sq.length).toFixed(1).replace('.', ',')}/5` : ''}
 Marche et mouvement : ${marche}/7 jours avec de la marche notée
 Alimentation : meal prep ${yes('mealprep')} j, fast-food ${yes('fastfood')}, alcool ${yes('alcool')}${faim.length ? `, faim moyenne ${(faim.reduce((a, b) => a + b, 0) / faim.length).toFixed(1).replace('.', ',')}/5` : ''} — envies :
 Douleurs ou alertes : ${pains || 'aucune'}
 Contrôles continus ou contraintes à venir :
 Question ou décision à trancher :
-${opts ? 'Points à optimiser notés en séance : ' + opts + '\n' : ''}${dNotes ? 'Notes du jour : ' + dNotes + '\n' : ''}${notes ? 'Notes de la semaine : ' + notes : ''}`;
+${opts ? 'Points à optimiser notés en séance : ' + opts + '\n' : ''}${notes ? 'Notes de la semaine : ' + notes : ''}`;
   navigator.clipboard?.writeText(txt).then(() => alertBox('Bilan copié.'), () => download(`bilan-S${w}.txt`, txt, 'text/plain'));
 }
 

@@ -79,13 +79,19 @@ export function renderSuivi(view, state, save, rerender) {
     <div class="card"><h3>Handstand : meilleurs temps (s)</h3>${lineChart({ series: [{ name: 'Au mur', points: mur }, { name: 'Libre', points: libre }], unit: ' s' })}</div>
     <div class="card"><h3>Tractions lestées : lest max (kg)</h3>${lineChart({ series: [{ name: 'Lest', points: tractS }], unit: ' kg' })}</div>`;
 
-  // Poids : moyenne mobile 7 j uniquement
-  if (!state.weightOff) {
+  // Poids et nutrition
+  {
     const wk = Object.keys(state.weight || {}).sort();
     const avg = [];
     if (wk.length) for (let d = P.fromIso(wk[0]); d <= today; d = P.addDays(d, 1)) { const a = J.weightAvg(state, d); if (a) avg.push({ x: d, y: a }); }
-    h += `<h4 class="sec">Poids</h4><div class="card"><h3>Moyenne mobile sur 7 jours (kg)</h3>${lineChart({ series: [{ name: 'Moyenne 7 j', points: avg }], unit: ' kg' })}
-      <p class="note">Seule la moyenne est tracée, jamais les pesées du jour. Elle ne sert jamais à ajuster ce que tu manges.</p></div>`;
+    const raw = wk.map((k) => ({ x: P.fromIso(k), y: num(state.weight[k]) })).filter((p) => p.y);
+    h += `<h4 class="sec">Poids et nutrition</h4><div class="card"><h3>Poids (kg)</h3>${lineChart({ series: [{ name: 'Moyenne 7 j', points: avg }, { name: 'Pesée', points: raw }], unit: ' kg' })}
+      <p class="note">Les décisions se prennent sur la moyenne 7 j : stable deux semaines → −150 kcal ; perte > 1 %/sem → +150 kcal ; force en baisse sur deux séances lourdes → +150 kcal.</p></div>`;
+    const kc = days.map((d) => ({ x: d, y: num(state.day?.[P.iso(d)]?.kcal) })).filter((p) => p.y);
+    const pr = days.map((d) => ({ x: d, y: num(state.day?.[P.iso(d)]?.prot) })).filter((p) => p.y);
+    const nu = J.nutri(state), pT = J.protTarget(state, today);
+    h += `<div class="card"><h3>Calories · 28 jours</h3>${lineChart({ series: [{ name: 'kcal', points: kc }], unit: ' kcal', x0: days[0], x1: today })}<p class="meta">Cibles : ${nu.kcalTrain} entraînement · ${nu.kcalRest} repos</p></div>
+      <div class="card"><h3>Protéines · 28 jours (g)</h3>${lineChart({ series: [{ name: 'Protéines', points: pr }], unit: ' g', x0: days[0], x1: today })}<p class="meta">Cible : ${pT} g (2 g/kg)</p></div>`;
   }
 
   // Mensurations

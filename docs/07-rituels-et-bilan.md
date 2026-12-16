@@ -35,12 +35,14 @@
 | Marche | minutes (approximatives) |
 | Meal prep / fast-food / alcool | oui/non |
 | Faim (ressenti, jamais une quantité) | 1 à 5 |
-| Note du jour | texte libre (repas marquants, énergie, stress, envies), reprise dans le bilan |
+| Poids du matin | kg |
+| Calories | kcal |
+| Protéines | g |
 
 ### Mensuel (premier dimanche : 3 janv., 7 févr., 7 mars, 4 avril, 2 mai, 6 juin)
 Mensurations (taille, hanches, cou, cuisse, bras, en cm), photos face / profil / dos et vidéo courte du physique, mêmes conditions (matin, même lumière, même tenue). Rangées dans le dossier de suivi de l'app, par date.
 
-**Pesée (décidée le 7 déc. 2026)** : chaque matin, au réveil, après les toilettes, avant de boire ou manger. L'app enregistre le chiffre mais n'affiche **que la moyenne sur 7 jours** et sa courbe, jamais le chiffre du jour. La pesée ne sert jamais à ajuster ce qu'on mange : la faim reste prioritaire. **Arrêt immédiat** (retour aux mensurations seules) si elle déclenche angoisse, envie de restreindre ou de compenser.
+**Pesée (révisée le 16 déc. 2026)** : chaque matin, au réveil, après les toilettes. L'app affiche le chiffre du jour, la moyenne sur 7 jours et sa variation ; les ajustements caloriques se décident sur la moyenne, au bilan du dimanche.
 
 ### Calculs et graphiques
 - e1RM par mouvement (Epley jusqu'à 10 reps, table RPE pour les singles), courbe comparée aux points de contrôle
@@ -48,7 +50,7 @@ Mensurations (taille, hanches, cou, cuisse, bras, en cm), photos face / profil /
 - Sommeil (heures, qualité) en regard du RPE et de la qualité de séance
 - Progression des équilibres et des tractions lestées
 - Mensurations dans le temps
-- Poids : moyenne mobile sur 7 jours uniquement
+- Poids : pesées et moyenne mobile sur 7 jours ; calories et protéines sur 28 jours
 
 **Confidentialité** : repo public, donc toutes les données personnelles (journal, photos, vidéos, mensurations) restent sur l'appareil (stockage local de l'app) et ne sont jamais versées dans le repo. Export manuel possible.
 

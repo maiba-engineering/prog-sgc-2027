@@ -2,10 +2,12 @@
 
 ## Règles alimentaires (non négociables)
 
-- Jamais de calories ni de grammes. Manger à satiété, sans se priver. La faim passe en premier.
+- **Révisé le 16 déc. 2026** : suivi chiffré. Calories et protéines saisies chaque jour dans l'app. Cibles de départ : 2150 kcal les jours d'entraînement, 1900 les jours de repos (hypothèse, recalée au bilan), protéines ≈ 2 g/kg.
+- Déficit modéré jusqu'au 22 févr. 2027 (≈ 0,5 % du poids/sem), maintenance pendant le pic. Ajustements sur la moyenne 7 j : stable deux semaines → −150 kcal/j ; perte > 1 %/sem → +150 ; force en baisse sur deux séances lourdes → +150. La force passe avant la sèche.
 - Le déficit vient de l'arrêt du fast-food et de l'alcool, du meal prep, d'aliments rassasiants et de plus de mouvement.
 - **Un écart ne se compense jamais** : pas de repas sauté, pas de cardio de punition. On reprend au repas suivant comme si de rien n'était.
-- Suivi par les habitudes, les performances, les mensurations et photos mensuelles, et une pesée quotidienne lue uniquement en moyenne sur 7 jours (jamais le chiffre du jour, jamais pour ajuster l'assiette ; arrêt immédiat si elle génère de l'angoisse ou une envie de compenser).
+- Suivi : pesée quotidienne (chiffre du jour et moyenne 7 j), calories, protéines, performances, mensurations et photos mensuelles.
+- Signaux d'alerte → médecin : fatigue persistante, vertiges, troubles du cycle, douleur articulaire.
 - Si l'angoisse de la faim revient fort ou si les envies deviennent incontrôlables : en parler à une diététicienne ou une psychologue spécialisée. C'est un réglage, pas une faiblesse.
 
 ## Repas routiniers

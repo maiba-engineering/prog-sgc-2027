@@ -1,4 +1,4 @@
-// Journal : séries, séances, jours, pesée (moyenne 7 j uniquement), mensurations et médias.
+// Journal : séries, séances, jours, poids, nutrition (kcal, protéines), mensurations et médias.
 // Tout reste sur l'appareil : localStorage pour les données, IndexedDB pour photos et vidéos.
 import * as P from './plan.js';
 
@@ -168,7 +168,6 @@ export function dayFormHtml(state, dIso) {
     <label>Marche (min)<input inputmode="numeric" data-d="marche" value="${esc(f.marche ?? '')}"></label></div>
     <div class="toggles">${[['mealprep', 'Meal prep'], ['fastfood', 'Fast-food'], ['alcool', 'Alcool']].map(([k, n]) => `<label class="chk"><input type="checkbox" data-d="${k}" ${f[k] ? 'checked' : ''}> ${n}</label>`).join('')}</div>
     <div class="fl">Faim (ressenti)</div>${scale('d_faim', f.faim, 5, '1 peu · 5 forte')}
-    <label class="full">Note du jour (repas marquants, énergie, stress, envies)<textarea data-d="note">${esc(f.note || '')}</textarea></label>
   </div>`;
 }
 
@@ -185,35 +184,58 @@ export function bindForms(root, state, dIso, save, rerender) {
   })));
 }
 
-// ---------- Pesée : jamais le chiffre du jour ----------
+// ---------- Poids et nutrition ----------
+export const CUT_END = '2027-02-22';
+export const NUTRI_DEFAULT = { kcalTrain: 2150, kcalRest: 1900 };
+export const nutri = (state) => ({ ...NUTRI_DEFAULT, ...(state.nutri || {}) });
+
 export function weightAvg(state, d) {
   const vals = [];
   for (let i = 0; i < 7; i++) { const v = num(state.weight?.[P.iso(P.addDays(d, -i))]); if (v) vals.push(v); }
   return vals.length >= 4 ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length * 10) / 10 : null;
 }
+export function lastWeight(state, d) {
+  const k = Object.keys(state.weight || {}).filter((x) => x <= P.iso(d) && num(state.weight[x])).sort().pop();
+  return k ? num(state.weight[k]) : null;
+}
+export const refWeight = (state, d) => weightAvg(state, d) || lastWeight(state, d) || 78.5;
+export const protTarget = (state, d) => Math.round(2 * refWeight(state, d) / 5) * 5;
 
-export function weightHtml(state, dIso) {
-  if (state.weightOff) return `<div class="card form"><p class="note">Pesée arrêtée : suivi par mensurations, photos et performances. <button class="link" id="wOn">Reprendre la pesée</button></p></div>`;
-  const has = num(state.weight?.[dIso]) != null;
-  const avg = weightAvg(state, P.fromIso(dIso));
+export function weightHtml(state, dIso, isTrain) {
+  const d = P.fromIso(dIso), f = state.day?.[dIso] || {}, n = nutri(state);
+  const w = num(state.weight?.[dIso]), avg = weightAvg(state, d), prev = weightAvg(state, P.addDays(d, -7));
+  const cut = dIso < CUT_END, ref = refWeight(state, d);
+  const kT = isTrain ? n.kcalTrain : n.kcalRest, pT = protTarget(state, d);
+  const kcal = num(f.kcal), prot = num(f.prot);
+  const delta = avg && prev ? avg - prev : null;
+  const pct = delta != null ? delta / prev * 100 : null;
+  let trend = '';
+  if (pct != null) trend = ` · ${delta >= 0 ? '+' : ''}${P.fmtKg(Math.round(delta * 10) / 10)} kg sur 7 j (${pct.toFixed(1).replace('.', ',')} %)`;
   return `<div class="card form" id="wbox">
-    <div class="fl">Pesée du matin (au réveil, après les toilettes, avant de boire ou manger)</div>
-    ${has && !state._wEdit ? `<p>Pesée du jour enregistrée. <button class="link" id="wEdit">Corriger</button></p>` : `<div class="logrow"><input type="password" inputmode="decimal" autocomplete="off" id="wIn" placeholder="kg"><button class="btn" id="wSave">Enregistrer</button></div>`}
-    <p class="meta">${avg ? `Moyenne sur 7 jours : <b>${P.fmtKg(avg)} kg</b>` : 'La moyenne sur 7 jours s\'affiche dès 4 pesées dans la semaine.'} Le chiffre du jour n'est jamais affiché.</p>
-    <p class="note">La pesée ne sert jamais à ajuster ce que tu manges : la faim reste prioritaire. Si elle déclenche angoisse, envie de restreindre ou de compenser, on arrête et on garde les mensurations seules. <button class="link" id="wOff">Arrêter la pesée</button></p>
+    <div class="fl">Poids du matin (au réveil, après les toilettes)</div>
+    <div class="logrow"><input inputmode="decimal" id="wIn" placeholder="kg" value="${w ?? ''}"><button class="btn" id="wSave">Enregistrer</button></div>
+    <p class="meta">${avg ? `Moyenne 7 j : <b>${P.fmtKg(avg)} kg</b>${trend}` : 'Moyenne 7 j dès 4 pesées dans la semaine.'}</p>
+    <p class="meta">${cut ? `Sèche jusqu'au 22 févr. : perte cible ≈ ${P.fmtKg(Math.round(ref * 0.005 * 100) / 100)} kg/sem (0,5 %). Au-delà de 1 %/sem : +150 kcal. Stable deux semaines : −150 kcal.` : 'Pic : maintenance, poids stable.'}</p>
+    <div class="grid2"><label>Calories (kcal)<input inputmode="numeric" data-d="kcal" value="${esc(f.kcal ?? '')}" placeholder="${kT}"></label>
+    <label>Protéines (g)<input inputmode="numeric" data-d="prot" value="${esc(f.prot ?? '')}" placeholder="${pT}"></label></div>
+    <p class="meta">Cible du jour (${isTrain ? 'entraînement' : 'repos'}) : <b>${kT} kcal</b>${kcal ? ` (${kcal - kT >= 0 ? '+' : ''}${kcal - kT})` : ''} · <b>${pT} g</b> de protéines${prot ? ` (${prot - pT >= 0 ? '+' : ''}${prot - pT})` : ''}</p>
+    <details><summary class="meta">Régler les cibles caloriques</summary>
+    <div class="grid2"><label>Jour d'entraînement<input inputmode="numeric" data-n="kcalTrain" value="${n.kcalTrain}"></label>
+    <label>Jour de repos<input inputmode="numeric" data-n="kcalRest" value="${n.kcalRest}"></label></div>
+    <p class="note">Point de départ = hypothèse, recalée chaque dimanche au bilan. La force passe avant la sèche. Fatigue persistante, vertiges, troubles du cycle, douleur articulaire : médecin.</p></details>
+    <p class="note"><button class="link" id="wOff">${state.weightOff ? 'Reprendre la pesée' : 'Mettre la pesée en pause'}</button></p>
   </div>`;
 }
 
 export function bindWeight(root, state, dIso, save, rerender) {
   root.querySelector('#wSave')?.addEventListener('click', () => {
-    const inp = root.querySelector('#wIn'); const v = num(inp.value);
-    inp.value = '';
+    const v = num(root.querySelector('#wIn').value);
     if (!v || v < 30 || v > 250) return;
-    state.weight[dIso] = v; state._wEdit = false; save(); rerender();
+    state.weight[dIso] = v; save(); rerender();
   });
-  root.querySelector('#wEdit')?.addEventListener('click', () => { state._wEdit = true; rerender(); });
-  root.querySelector('#wOff')?.addEventListener('click', () => { state.weightOff = true; save(); rerender(); });
-  root.querySelector('#wOn')?.addEventListener('click', () => { state.weightOff = false; save(); rerender(); });
+  root.querySelectorAll('[data-n]').forEach((i) => i.addEventListener('change', () => { const v = num(i.value); if (!v) return; state.nutri = { ...nutri(state), [i.dataset.n]: Math.round(v) }; save(); rerender(); }));
+  root.querySelectorAll('#wbox [data-d]').forEach((i) => i.addEventListener('change', () => rerender()));
+  root.querySelector('#wOff')?.addEventListener('click', () => { state.weightOff = !state.weightOff; save(); rerender(); });
 }
 
 // ---------- Médias (IndexedDB) ----------
