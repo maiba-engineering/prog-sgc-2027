@@ -124,6 +124,9 @@ table.ctrl .tot td { font-weight: 700; }
 
 /* Journal */
 .sets { margin-top: 10px; }
+.subex { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line, rgba(127,127,127,.25)); }
+.subname { font-weight: 600; font-size: 14px; }
+.subex .sug { margin-top: 2px; }
 .sethead, .setrow { display: grid; grid-template-columns: 22px 1fr 1fr 64px 36px; gap: 6px; align-items: center; }
 .sethead span { color: var(--mut); font-size: 11.5px; text-align: center; }
 .setrow { margin-top: 5px; }

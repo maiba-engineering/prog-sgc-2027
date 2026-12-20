@@ -38,6 +38,7 @@ Cardio léger 3-4 min · fléchisseurs : étirement en fente basse et en squat p
 | ≥ 9,5 ou rep manquée | -5 % | -2,5 kg | -5 % |
 
 - Back-offs : squat et deadlift à 88-90 % du top set du jour, bench à 80-82 %.
+- **Surcharge automatique (app, 20 déc.)** : l'app applique ce tableau elle-même à partir de la dernière séance du même exercice (21 jours au plus). L'écart au plan est reporté : un +5 kg acquis reste acquis aux séances suivantes tant que le RPE est dans la cible. Mêmes règles pour les séries techniques, avec leur propre RPE cible (+2,5 kg). Back-offs recalés sur le top set du jour, réalisé s'il est saisi (-5 % s'il a été à RPE ≥ 9,5 ou avec une rep manquée). Accessoires : un tableau par exercice de superset ; haut de fourchette sur toutes les séries → +2,5 kg (+2 kg haltères), 1re série sous la fourchette → un cran de moins, sinon même charge et +1 rep visée. Sommeil < 5 h saisi le jour même : top set -5 %. Désactivable dans Plus.
 - Deux top sets de squat de suite à RPE ≤ 7 : toutes les charges squat restantes +5 kg.
 - Vidéo qui montre l'appui sur les orteils ou le dos qui s'arrondit : compte comme RPE 9,5.
 - Accessoires : supersets antagonistes, 0-1 rep de marge, dernière série à l'échec + dropset triple ; haut de fourchette partout → +2,5 kg ou une plaque. Semaine du 8 févr. : une série de moins.

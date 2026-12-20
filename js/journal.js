@@ -1,6 +1,7 @@
 // Journal : séries, séances, jours, poids, nutrition (kcal, protéines), mensurations et médias.
 // Tout reste sur l'appareil : localStorage pour les données, IndexedDB pour photos et vidéos.
 import * as P from './plan.js';
+import * as O from './overload.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const num = (v) => { const n = Number(String(v ?? '').replace(',', '.')); return Number.isFinite(n) && String(v ?? '').trim() !== '' ? n : null; };
@@ -29,21 +30,38 @@ function planRows(it) {
   const reps = m ? m[2].trim().replace(/\s*(RPE|à|lestées).*$/, '') : '';
   const after = /séries/.test(it.name) && it.warmup === 'Directement après le single.';
   const type = it.kind === 'main' || it.kind === 'test' ? (after ? 'dégagement' : 'principale') : 'accessoire';
-  return Array.from({ length: n }, () => ({ type, kgPlan: it.kg ?? null, repsPlan: reps }));
+  return Array.from({ length: n }, () => ({ type, kgPlan: it.kgAuto ?? it.kg ?? null, repsPlan: it.repsAuto ?? reps }));
 }
 
 export function rowsFor(state, dIso, it) {
   const saved = state.sets?.[dIso]?.[it.id];
-  return saved && saved.length ? saved : planRows(it).map((r) => ({ ...r }));
+  if (!saved || !saved.length) return planRows(it).map((r) => ({ ...r }));
+  // Séries pas encore validées : la charge proposée suit le calcul du jour (surcharge auto, back-off).
+  const [p] = planRows(it);
+  for (const r of saved) if (!r.t && r.type === p.type) { r.kgPlan = p.kgPlan; r.repsPlan = p.repsPlan; }
+  return saved;
+}
+
+// Unités loggables d'un item : un tableau par exercice de superset (sauf séance déjà saisie en bloc).
+export function unitsFor(state, dIso, it) {
+  if (it?.kind !== 'acc') return [it];
+  const units = state.sets?.[dIso]?.[it.id]?.length ? [it] : O.subItems(it);
+  return units.map((u) => O.autoAcc(state, u, dIso));
 }
 
 const RPES = ['', '6', '6.5', '7', '7.5', '8', '8.5', '9', '9.5', '10'];
 const TYPE_ABBR = { principale: 'P', 'dégagement': 'D', accessoire: 'A', 'échauffement': 'É' };
 
 export function setsHtml(state, dIso, it) {
+  const units = unitsFor(state, dIso, it);
+  if (units.length > 1) return units.map((u) => `<div class="subex"><div class="subname">${esc(u.name)} · ${esc(u.scheme)}</div>${boxHtml(state, dIso, u)}</div>`).join('');
+  return boxHtml(state, dIso, units[0]);
+}
+
+function boxHtml(state, dIso, it) {
   if (!loggable(it)) return '';
   const rows = rowsFor(state, dIso, it);
-  return `<div class="sets" data-item="${esc(it.id)}">
+  return `${it.kind === 'acc' && it.auto ? `<div class="sug">${esc(it.auto.txt)}</div>` : ''}<div class="sets" data-item="${esc(it.id)}">
     <div class="sethead"><span></span><span>kg</span><span>reps</span><span>RPE</span><span></span></div>
     ${rows.map((r, i) => `<div class="setrow ${r.t ? 'ok' : ''}" data-i="${i}">
       <span class="ty" title="${esc(r.type)}">${TYPE_ABBR[r.type] || '?'}</span>
@@ -58,7 +76,7 @@ export function setsHtml(state, dIso, it) {
 }
 
 export function bindSets(root, state, dIso, session, save, onRest) {
-  const items = [...session.items, ...(session.daily || [])].filter(Boolean);
+  const items = [...session.items, ...(session.daily || [])].filter(Boolean).flatMap((x) => [...unitsFor(state, dIso, x), x]);
   root.querySelectorAll('.sets').forEach((box) => {
     const it = items.find((x) => x.id === box.dataset.item);
     if (!it) return;
@@ -93,22 +111,6 @@ export function bindSets(root, state, dIso, session, save, onRest) {
       save(); onRest(undefined);
     }));
   });
-}
-
-// Dernière séance du même exercice : règle prioritaire RPE ≤ 7 → +2,5 kg
-export function suggestion(state, it, date) {
-  const dIso = P.iso(date);
-  const days = Object.keys(state.sets || {}).filter((d) => d < dIso && state.sets[d][it.id]?.some((r) => r.t && r.type !== 'échauffement')).sort();
-  if (!days.length) return null;
-  const d = days[days.length - 1];
-  if ((date - P.fromIso(d)) / 864e5 > 10) return null;
-  const work = state.sets[d][it.id].filter((r) => r.t && r.type !== 'échauffement');
-  const kg = Math.max(...work.map((r) => num(r.kg) || 0));
-  const rpes = work.map((r) => num(r.rpe)).filter((x) => x != null);
-  if (!kg) return null;
-  if (!rpes.length) return `Dernière fois : ${P.fmtKg(kg)} kg (sans RPE)`;
-  const rpe = Math.max(...rpes);
-  return rpe <= 7 ? `Le ${P.fmtDate(P.fromIso(d), false)} : ${P.fmtKg(kg)} kg à RPE ${P.fmtKg(rpe)} → ${P.fmtKg(kg + 2.5)} kg (RPE ≤ 7 : +2,5)` : `Le ${P.fmtDate(P.fromIso(d), false)} : ${P.fmtKg(kg)} kg à RPE ${P.fmtKg(rpe)} → même charge, ou la charge prévue si elle est plus haute`;
 }
 
 // ---------- Bilan de séance ----------

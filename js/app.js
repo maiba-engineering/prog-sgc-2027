@@ -5,6 +5,7 @@ import { md } from './md.js';
 import * as J from './journal.js';
 import { renderSuivi } from './suivi.js';
 import * as F from './food.js';
+import * as O from './overload.js';
 
 const KEY = 'sgc2027';
 const state = Object.assign({ start: { ...P.DEFAULT_MAX }, tests: {}, log: {}, done: {}, notes: {}, sets: {}, sess: {}, day: {}, weight: {}, mens: {}, opt: [] }, JSON.parse(localStorage.getItem(KEY) || '{}'));
@@ -54,14 +55,14 @@ function itemHtml(it, dIso) {
   const check = it.id ? `<button class="check ${done ? 'on' : ''}" data-done="${it.id}" aria-label="Fait">${done ? '✓' : ''}</button>` : '';
   let body = '';
   if (it.kind === 'main' || it.kind === 'test') {
-    const kgTxt = it.kg ? `${P.fmtKg(it.kg)}${it.kgMax ? '-' + P.fmtKg(it.kgMax) : ''}<small> kg</small>` : '<small>au ressenti</small>';
+    const kgTxt = it.kg ? `${P.fmtKg(it.kg)}${it.kgMax ? '-' + P.fmtKg(it.kgMax) : ''}<small> kg${it.kgPlanned ? ` · prévu ${P.fmtKg(it.kgPlanned)}` : ''}</small>` : '<small>au ressenti</small>';
     const pctTxt = it.fixedPct || (it.pct ? `${it.approx ? '≈ ' : ''}${P.fmtKg(it.pct)} %` : '');
-    const sug = it.kind === 'main' ? J.suggestion(state, it, P.fromIso(dIso)) : null;
+    const sug = it.auto?.txt || null;
     body = `<div class="load"><div class="kg">${kgTxt}</div><div class="scheme">${esc(it.scheme)}</div></div>
       <div class="meta">${pctTxt ? esc(pctTxt) + ' · ' : ''}max ${P.fmtKg(it.max || 0)}${it.rest ? ` · repos ${P.fmtKg(it.rest)} min` : ''}${(it.pct > 70 || it.id === 'squat-smolov' || it.kind === 'test') && it.lift ? ' · ceinture' : ''}${it.lift === 'deadlift' && (it.pct > 80 || it.kind === 'test') ? ' · prise mixte' : ''}</div>
       ${it.approx ? '<div class="meta">Charge indicative : le RPE décide.</div>' : ''}
       ${it.warmup ? `<div class="warm"><b>Échauffement</b> ${esc(it.warmup)}</div>` : ''}
-      ${sug ? `<div class="sug">${esc(sug)}</div>` : ''}
+      ${sug ? `<div class="sug"><b>Surcharge auto</b> · ${esc(sug)}</div>` : ''}
       ${it.note ? `<p class="note">${esc(it.note)}</p>` : ''}
       ${J.setsHtml(state, dIso, it)}
       ${it.rest ? `<div class="logrow"><button class="timer" data-timer="${it.rest}">⏱ ${P.fmtKg(it.rest)}′</button></div>` : ''}`;
@@ -110,7 +111,7 @@ function bindOpt(root, s, dIso, rerender) {
 const keep = (fn) => { const sy = window.scrollY; fn(); window.scrollTo(0, sy); };
 function renderToday() {
   const d = current, dIso = P.iso(d);
-  const s = P.sessionFor(state, d);
+  const s = O.autoSession(state, P.sessionFor(state, d), d, J.sleepHours(state.day?.[P.iso(d)]));
   const ph = P.PHASES[s.phase];
   const j = Math.round((P.SGC_DATE - d) / 864e5);
   const isToday = dIso === P.iso(new Date());
@@ -191,7 +192,8 @@ function renderWeek() {
       <div class="sub">${esc(P.fmtDate(days[0].date, false))} → ${esc(P.fmtDate(days[6].date, false))} · ${esc(ph.name)}</div></div><button data-w="1">›</button></div>
       ${P.WEEK_EVENTS[w] ? `<div class="event">${esc(P.WEEK_EVENTS[w])}</div>` : ''}
     </header>
-    ${days.map(({ date, s }) => {
+    ${days.map(({ date, s: s0 }) => {
+      const s = O.autoSession(state, s0, date);
       const mains = s.items.filter((i) => i.kind === 'main' || i.kind === 'test');
       const dIso = P.iso(date);
       const nDone = Object.values(state.done[dIso] || {}).filter(Boolean).length;
@@ -296,6 +298,9 @@ function renderMore() {
     ${MORE.map(([k, n]) => `<button class="row" data-doc="${k}">${esc(n)}<span>›</span></button>`).join('')}
     <h4 class="sec">Points à optimiser</h4>
     <div class="card" id="optall">${(() => { const open = state.opt.filter((o) => !o.ok).sort((a, b) => (a.lift || 'z').localeCompare(b.lift || 'z') || a.d.localeCompare(b.d)); const done = state.opt.filter((o) => o.ok).length; return (open.length ? optListHtml(open) : '<p class="note">Aucun point ouvert. Ajoute-les pendant la séance, sous chaque exercice.</p>') + (done ? `<p class="meta">${done} point${done > 1 ? 's' : ''} réglé${done > 1 ? 's' : ''}.</p>` : ''); })()}</div>
+    <h4 class="sec">Surcharge automatique</h4>
+    <div class="card"><p class="note">${state.autoOff ? 'Désactivée : les charges affichées sont celles du plan.' : 'Activée : chaque charge est calculée à partir de ta dernière séance du même exercice (kg, reps, RPE saisis). Barre : RPE ≤ cible -1 → +5 kg squat/deadlift, +2,5 kg bench ; dans la cible → écart au plan conservé ; cible +1 → même charge ; RPE ≥ 9,5 ou rep manquée → -5 % (bench -2,5). Back-offs calés sur le top set du jour. Accessoires : haut de fourchette sur toutes les séries → +2,5 kg (+2 kg haltères). Sommeil < 5 h : top set -5 %.'}</p>
+    <div class="logrow"><button id="autoT" class="btn ghost">${state.autoOff ? 'Activer' : 'Désactiver'}</button></div></div>
     <h4 class="sec">Bilan du dimanche</h4>
     <div class="card"><p class="note">Génère le bilan de la semaine pré-rempli avec ton journal, à coller dans le projet.</p>
     <div class="logrow"><label>Semaine <input id="bw" inputmode="numeric" value="${w}"></label><button id="bilan" class="btn">Copier le bilan</button></div></div>
@@ -307,6 +312,7 @@ function renderMore() {
     <p class="foot">SGC 2027 · samedi 24 avril 2027 · 400 minimum, 410 visé.</p>`;
   view.querySelectorAll('[data-doc]').forEach((b) => b.addEventListener('click', () => { moreDoc = b.dataset.doc; render(); window.scrollTo(0, 0); }));
   bindOpt(view, { items: [] }, P.iso(new Date()), () => keep(render));
+  $('#autoT').addEventListener('click', () => { state.autoOff = !state.autoOff; save(); render(); });
   $('#csv').addEventListener('click', exportCsv);
   $('#csvd').addEventListener('click', exportDaysCsv);
   $('#bk').addEventListener('click', () => { const { _wEdit, _mDate, ...keep } = state; download(`sgc2027-sauvegarde-${P.iso(new Date())}.json`, JSON.stringify(keep), 'application/json'); });
