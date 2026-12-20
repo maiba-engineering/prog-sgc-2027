@@ -241,7 +241,6 @@ function dailyItems(ctx, s) {
     else if (ctx.wd === 6) eqTxt = 'Séance libre légère';
     else if ([0, 2, 4].includes(ctx.wd)) eqTxt = prep + hs + ' · compression 4 min';
     else eqTxt = prep + hs + ' · L-sit 4 min';
-    out.push(routine('equilibres', `Équilibres ${eq}`, eqTxt, 'equilibres'));
     out.push(routine('mob-hanche', 'Mobilité de hanche 10 min', '90/90 · couch stretch · goblet profond · cossack lent · frog · pancake/pike · chevilles 2 × 10/côté', 'mobHanche'));
   }
   const WAKE = [['2026-12-08', '11h30'], ['2026-12-10', '11h'], ['2026-12-12', '10h30'], ['2026-12-14', '10h'], ['2026-12-16', '9h30'], ['2026-12-18', '9h'], ['2026-12-20', '8h30']];

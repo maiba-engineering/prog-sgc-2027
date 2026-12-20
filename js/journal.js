@@ -163,13 +163,6 @@ export function dayFormHtml(state, dIso) {
     ${h ? `<div class="meta">Sommeil : ${P.fmtKg(h)} h${leverCmp}</div>` : ''}
     <div class="fl">Qualité du sommeil</div>${scale('d_sommeilQ', f.sommeilQ, 5)}
     <div class="fl">Énergie au réveil</div>${scale('d_energie', f.energie, 5)}
-    <div class="grid2"><label>Équilibres (min)<input inputmode="numeric" data-d="eqMin" value="${esc(f.eqMin ?? '')}"></label>
-    <label>Meilleur temps au mur (s)<input inputmode="numeric" data-d="eqMur" value="${esc(f.eqMur ?? '')}"></label>
-    <label>Meilleur tenu libre (s)<input inputmode="numeric" data-d="eqLibre" value="${esc(f.eqLibre ?? '')}"></label>
-    <label>Échelon L-sit<select data-d="lsit">${LSIT.map((l) => `<option ${f.lsit === l ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-    <label>Marche (min)<input inputmode="numeric" data-d="marche" value="${esc(f.marche ?? '')}"></label></div>
-    <div class="toggles">${[['mealprep', 'Meal prep'], ['fastfood', 'Fast-food'], ['alcool', 'Alcool']].map(([k, n]) => `<label class="chk"><input type="checkbox" data-d="${k}" ${f[k] ? 'checked' : ''}> ${n}</label>`).join('')}</div>
-    <div class="fl">Faim (ressenti)</div>${scale('d_faim', f.faim, 5, '1 peu · 5 forte')}
   </div>`;
 }
 

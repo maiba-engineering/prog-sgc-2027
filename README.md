@@ -4,14 +4,13 @@ Web app mobile (PWA) du programme de préparation au SGC 2027 (samedi 24 avril 2
 
 Site : https://maiba-engineering.github.io/prog-sgc-2027/
 
-- **Aujourd'hui** : séance du jour, charges calculées sur les maxima en cours, échauffement, cues, saisie charge/RPE, minuteur de repos.
-- **Semaine / Calendrier** : les 20 semaines, du 7 déc. 2026 au 24 avril 2027.
-- **Contrôles** : saisie des tests, recalcul automatique des charges, règles d'ajustement appliquées.
-- **Surcharge automatique** : charge du jour calculée depuis la dernière séance du même exercice (kg, reps, RPE) ; règle RPE du cycle pour la barre, back-offs calés sur le top set, double progression pour les accessoires (un tableau par exercice de superset). Code : `js/overload.js`. Désactivable dans Plus.
-- **Points à optimiser** : note sous chaque exercice pendant la séance, rappelée à la séance suivante du même mouvement.
-- **Technique / Plus** : fiche technique, programme complet, hygiène de vie, bilan du dimanche, export CSV du journal.
+- **Séance** : séance du jour, charges calibrées automatiquement sur la séance précédente du même exercice (js/overload.js), saisie kg/reps/RPE, minuteur, sommeil.
+- **Bilan** : semaine (séances réalisées vs prévu, records, tonnage, RPE) et depuis le début (e1RM, courbe par exercice, volume, récupération).
+- **Calendrier** : les 20 semaines, puis le détail d'une semaine.
+- **Poids** : pesée, moyenne 7 j, tendance, mensurations et photos.
+- **Plus** : contrôles et maxima, documents, points à optimiser, export et sauvegarde.
 
-Données saisies stockées uniquement sur le téléphone (localStorage). Suivi nutrition : poids et moyenne 7 j ; repas en un tap (batchs du dimanche, oats, CROUS, snacks, séance, légumes du guide Diète), saisie libre, favoris, totaux et reste à manger. Catalogue dans `js/food.js`.
+Données saisies stockées uniquement sur le téléphone (localStorage). 
 
 ## Installer sur le téléphone
 Ouvrir l'URL GitHub Pages, puis : iPhone (Safari) → Partager → « Sur l'écran d'accueil ». Android (Chrome) → menu → « Installer l'application ».

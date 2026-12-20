@@ -195,16 +195,24 @@ details.tview td, details.tview th { border-top: 1px solid var(--line); padding:
 .optcard { border-left: 4px solid var(--warn); }
 .btn.sm { padding: 5px 9px; font-size: 13px; }
 
-/* Repas en un tap */
-.fchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
-.fchip { background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; text-align: left; display: flex; flex-direction: column; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
-.fchip:active { border-color: var(--acc); }
-.fchip small { color: var(--mut); font-size: 11.5px; }
-.ftot > div:not(.fbar) { margin-top: 4px; }
-.fbar { height: 8px; background: var(--card2); border-radius: 4px; overflow: hidden; margin: 4px 0 6px; }
-.fbar i { display: block; height: 100%; background: var(--ok); }
-.fbar i.over { background: var(--warn); }
-#fqpick { position: sticky; bottom: 80px; background: var(--card); border: 1px solid var(--acc); border-radius: 12px; padding: 8px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; z-index: 5; }
-#fqpick[hidden] { display: none; }
-#foodbox details summary { cursor: pointer; }
-#foodbox .logrow input { min-width: 0; flex: 1; }
+/* Bilan et poids */
+.seg { display: flex; background: var(--card2); border-radius: 10px; padding: 3px; margin: 0 0 12px; }
+.seg button { flex: 1; padding: 7px 0; border-radius: 8px; color: var(--mut); font-weight: 600; font-size: 14px; }
+.seg button.on { background: var(--card); color: var(--tx); }
+.seg.sm { margin-bottom: 8px; } .seg.sm button { padding: 4px 0; font-size: 12.5px; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+.kpis > div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 6px; text-align: center; }
+.kpis b { display: block; font-size: 18px; }
+.kpis span { color: var(--mut); font-size: 11px; line-height: 1.2; display: block; }
+.recline, .exline { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; width: 100%; text-align: left; padding: 7px 0; border-top: 1px solid var(--line); }
+.recline:first-of-type, .exline:first-of-type { border-top: 0; }
+.recline span, .exline .en { flex: 1 1 100%; font-weight: 600; font-size: 14.5px; }
+.recline small, .exline small { color: var(--mut); }
+.exline .es { font-size: 13.5px; color: var(--mut); } .exline .es b { color: var(--tx); }
+.up { color: var(--ok) !important; } .down { color: var(--bad) !important; }
+.card.missed { opacity: .6; }
+.card .head .meta { margin-left: auto; text-align: right; }
+.maxes small { display: block; font-size: 11px; }
+.meta.warn { color: var(--warn); }
+.dailybox summary { cursor: pointer; list-style: none; } .dailybox summary::before { content: '▸ '; } .dailybox[open] summary::before { content: '▾ '; }
+#excard select { width: 100%; margin-bottom: 8px; font: inherit; color: var(--tx); background: var(--card2); border: 1px solid var(--line); border-radius: 8px; padding: 7px; }
