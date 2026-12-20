@@ -123,7 +123,7 @@ export function flags(state, date) {
 
 // ---------- Constructeurs d'items ----------
 // kind : main (barre, chargé et loggable), skill, acc (accessoire), routine, info, test
-function warmupFor(max, topPct) {
+export function warmupFor(max, topPct) {
   const steps = [[40, 5], [55, 3], [65, 2], [75, 1], [82.5, 1], [88, 1], [92.5, 1]];
   const out = ['barre × 8'];
   for (const [p, reps] of steps) if (p <= topPct - 5) out.push(`${fmtKg(r25(max * p / 100))} × ${reps}`);

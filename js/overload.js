@@ -48,7 +48,8 @@ const isTop = (it) => /top set/.test(it.name || '') || (it.approx && /single/.te
 const isBackoff = (it) => BACKOFF.includes(it.warmup);
 const liftStep = (it) => (it.lift === 'bench' ? 2.5 : isTop(it) ? 5 : 2.5);
 const liftDrop = (it, kg) => (it.lift === 'bench' ? kg - 2.5 : P.r25(kg * 0.95));
-const work = (rows) => (rows || []).filter((r) => r.t && r.type !== 'échauffement');
+// Série prise en compte si validée (✓) ou si kg et reps sont saisis, même sans ✓.
+const work = (rows) => (rows || []).filter((r) => r.type !== 'échauffement' && (r.t || (num(r.kg) && num(r.reps))));
 
 // Dernière séance (avant la date) où l'exercice a des séries de travail validées.
 function lastSession(state, id, dIso) {
@@ -142,7 +143,7 @@ export function autoSession(state, s, date, sleepH = null) {
     if (isTop(it)) tops[it.lift] = { id: it.id, kg: kg || it.kg, planned: it.kg || kg, scheme: it.scheme };
     if (!txt) return it;
     const out = { ...it, kg, auto: { txt: kg === it.kg ? `${txt} → charge prévue` : `${txt} → ${kgT(kg)}${it.kg ? ` (prévu ${P.fmtKg(it.kg)})` : ''}` } };
-    if (kg !== it.kg) { out.kgPlanned = it.kg; delete out.kgMax; if (it.max && kg) out.pct = Math.round(kg / it.max * 1000) / 10; }
+    if (kg !== it.kg) { out.kgPlanned = it.kg; delete out.kgMax; if (it.max && kg) { out.pct = Math.round(kg / it.max * 1000) / 10; if (it.warmup && !isBackoff(it) && /^barre × 8/.test(it.warmup)) out.warmup = P.warmupFor(Math.max(it.max, kg), kg / Math.max(it.max, kg) * 100); } }
     return out;
   });
   return { ...s, items };
